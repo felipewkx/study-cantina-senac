@@ -85,9 +85,7 @@ public class TelaPrincipal extends javax.swing.JFrame {
     }
 
     private void abrirCadastroCliente() {
-        TelaCadastroCliente tela = new TelaCadastroCliente();
-        tela.setLocationRelativeTo(this);
-        tela.setVisible(true);
+        Navegador.mostrar(Navegador.TELA_CLIENTES);
     }
 
     private void sairSistema() {
@@ -197,11 +195,15 @@ public class TelaPrincipal extends javax.swing.JFrame {
     }
 
     private void botaoVoltarActionPerformed(java.awt.event.ActionEvent evt) {
-        dispose();
+        Navegador.mostrar(Navegador.TELA_INICIAL);
     }
 
     private void jMenuSairMenuSelected(javax.swing.event.MenuEvent evt) {
         sairSistema();
+    }
+
+    public javax.swing.JMenuBar getMenuCadastro() {
+        return this.menuCadastro;
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

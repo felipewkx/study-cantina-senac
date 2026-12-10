@@ -13,7 +13,6 @@ public class Cliente {
         this(0, nome, email, telefone);
     }
 
-    // Construtor de 4 parâmetros que estava faltando
     public Cliente(int id, String nome, String email, String telefone) {
         this.id = id;
         this.nome = limparNome(nome);
@@ -45,7 +44,6 @@ public class Cliente {
         this.email = email;
     }
 
-    // Nomes ajustados para seguir o padrão do atributo 'telefone'
     public String getTelefone() {
         return telefone;
     }

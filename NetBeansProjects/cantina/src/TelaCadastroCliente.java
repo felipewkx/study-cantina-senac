@@ -452,7 +452,7 @@ public class TelaCadastroCliente extends javax.swing.JFrame {
     }
 
     private void botaoVoltarActionPerformed(java.awt.event.ActionEvent evt) {
-        dispose();
+        Navegador.mostrar(Navegador.TELA_PRINCIPAL);
     }
 
     private void botaoLimparActionPerformed(java.awt.event.ActionEvent evt) {

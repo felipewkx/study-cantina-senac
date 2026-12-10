@@ -8,27 +8,15 @@ import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
-/**
- * Camada de Acesso a Dados (DAO) para Clientes em formato CSV.
- * Implementa:
- * - Persistência em clientes.csv (Aula 9 e 10)
- * - Regravação segura com arquivo temporário e substituição atômica (Extra 10.1)
- * - Backup automático versionado na pasta /backups (Extra 9.2)
- * - Ordenação alfabética por Nome (Extra 10.2)
- */
 public class ClienteDAO {
 
     private static final String NOME_ARQUIVO = "clientes.csv";
-    private static final String PASTA_BACKUP = "backups";
     private static final String SEPARADOR = ";";
     private static final String CABECALHO = "ID;NOME;EMAIL;TELEFONE";
 
@@ -62,27 +50,7 @@ public class ClienteDAO {
     }
 
     /**
-     * Extra 9.2: Cria cópia de backup do CSV antes de alterações críticas.
-     */
-    public void criarBackupAutomatico() {
-        if (!arquivoCsv.exists() || arquivoCsv.length() == 0) {
-            return;
-        }
-        try {
-            Path dirBackup = Paths.get(PASTA_BACKUP);
-            if (!Files.exists(dirBackup)) {
-                Files.createDirectories(dirBackup);
-            }
-            String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss"));
-            Path destino = dirBackup.resolve("clientes_backup_" + timestamp + ".csv");
-            Files.copy(arquivoCsv.toPath(), destino, StandardCopyOption.REPLACE_EXISTING);
-        } catch (Exception e) {
-            System.err.println("Aviso: Falha ao gerar backup automático: " + e.getMessage());
-        }
-    }
-
-    /**
-     * Carrega todos os clientes do CSV em ordem alfabética (Extra 10.2).
+     * Carrega todos os clientes do CSV em ordem alfabética.
      */
     public List<Cliente> listarTodos() {
         List<Cliente> lista = new ArrayList<>();
@@ -114,16 +82,14 @@ public class ClienteDAO {
             System.err.println("Erro ao ler clientes do CSV: " + e.getMessage());
         }
 
-        // Ordenação alfabética por nome (Extra 10.2)
         ordenarPorNome(lista);
         return lista;
     }
 
     /**
-     * Extra 10.1: Regravação segura com arquivo temporário e substituição atômica.
+     * Regravação segura com arquivo temporário e substituição atômica.
      */
     public synchronized boolean salvarTodos(List<Cliente> clientes) {
-        criarBackupAutomatico();
         ordenarPorNome(clientes);
 
         File arquivoTemp = new File(arquivoCsv.getParent(), "clientes_" + System.currentTimeMillis() + ".tmp");
@@ -161,7 +127,6 @@ public class ClienteDAO {
             try {
                 Files.move(origem, destino, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
             } catch (Exception exMove) {
-                // Fallback caso o sistema de arquivos não suporte ATOMIC_MOVE
                 Files.move(origem, destino, StandardCopyOption.REPLACE_EXISTING);
             }
             return true;

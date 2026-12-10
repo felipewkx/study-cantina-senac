@@ -126,11 +126,7 @@ public class TelaInicial extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void botaoLoginActionPerformed(java.awt.event.ActionEvent evt) {
-        int estadoAtual = this.getExtendedState();
-        TelaLogin telaLogin = new TelaLogin();
-        telaLogin.setExtendedState(estadoAtual);
-        telaLogin.setVisible(true);
-        dispose();
+        Navegador.mostrar(Navegador.TELA_LOGIN);
     }
 
     private void formWindowClosing(java.awt.event.WindowEvent evt) {

@@ -78,9 +78,10 @@ public class TelaLogin extends javax.swing.JFrame {
         Usuario logado = autenticador.autenticar(tentativa);
 
         if (logado != null) {
-            TelaPrincipal telaPrincipal = new TelaPrincipal(logado, this);
-            telaPrincipal.setVisible(true);
-            setVisible(false);
+            // Limpa os campos para o próximo uso e vai para o menu principal
+            campoUsuario.setText("");
+            campoSenha.setText("");
+            Navegador.mostrar(Navegador.TELA_PRINCIPAL);
         } else {
             tentativaLogin++;
             if (tentativaLogin >= 3) {
