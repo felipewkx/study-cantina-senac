@@ -58,7 +58,7 @@
               <Group type="103" groupAlignment="2" attributes="0">
                   <Component id="rotuloBemVindo" alignment="2" min="-2" max="-2" attributes="0"/>
                   <Component id="rotuloOrientacao" alignment="2" min="-2" max="-2" attributes="0"/>
-                  <Component id="botaoVoltar" alignment="2" min="-2" max="-2" attributes="0"/>
+                  <Component id="botaoVoltar" alignment="2" min="-2" pref="108" max="-2" attributes="0"/>
                   <Component id="rotuloData" alignment="2" min="-2" max="-2" attributes="0"/>
               </Group>
               <EmptySpace pref="134" max="32767" attributes="0"/>
@@ -72,9 +72,9 @@
               <Component id="rotuloBemVindo" min="-2" max="-2" attributes="0"/>
               <EmptySpace max="-2" attributes="0"/>
               <Component id="rotuloOrientacao" min="-2" max="-2" attributes="0"/>
-              <EmptySpace type="unrelated" max="-2" attributes="0"/>
-              <Component id="botaoVoltar" min="-2" max="-2" attributes="0"/>
-              <EmptySpace pref="125" max="32767" attributes="0"/>
+              <EmptySpace min="-2" pref="52" max="-2" attributes="0"/>
+              <Component id="botaoVoltar" min="-2" pref="43" max="-2" attributes="0"/>
+              <EmptySpace pref="65" max="32767" attributes="0"/>
               <Component id="rotuloData" min="-2" max="-2" attributes="0"/>
               <EmptySpace min="-2" pref="50" max="-2" attributes="0"/>
           </Group>
