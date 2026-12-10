@@ -1,54 +1,141 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
- */
+
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 
-/**
- *
- * @author FELIPEGUSTAVOWALKER
- */
 public class TelaCadastroCliente extends javax.swing.JFrame {
 
+    private final ClienteDAO clienteDAO = new ClienteDAO();
     private List<Cliente> clientes = new ArrayList<>();
-    private int proximoId = 1;
     private DefaultTableModel modeloTabela;
     private Integer idSelecionado = null;
     private boolean atualizandoTabela = false;
 
-    /**
-     * Creates new form TelaCadastroCliente
-     */
     public TelaCadastroCliente() {
         initComponents();
-
+        customizarVisual();
         modeloTabela = (DefaultTableModel) tabelaCliente.getModel();
 
-        tabelaCliente.setRowHeight(26);
+        // Configurações avançadas da JTable (Padrão de mercado: linha com respiro de 36px)
+        tabelaCliente.setRowHeight(36);
+        tabelaCliente.getTableHeader().setFont(Tema.FONTE_NEGRITO);
+        tabelaCliente.getColumnModel().getColumn(0).setMaxWidth(70);
 
-        tabelaCliente.getTableHeader().setFont(
-                tabelaCliente.getTableHeader().getFont()
-                        .deriveFont(java.awt.Font.BOLD)
-        );
+        // Envelopamento e travamento em 1024x700 com centralização fluida
+        java.awt.Container conteudoOriginal = getContentPane();
+        javax.swing.JPanel painelCentralizador = new javax.swing.JPanel(new java.awt.GridBagLayout());
+        painelCentralizador.setBackground(Tema.FUNDO_TELA);
+        painelCentralizador.add(conteudoOriginal, new java.awt.GridBagConstraints());
+        setContentPane(painelCentralizador);
 
-        tabelaCliente.getColumnModel().getColumn(0).setMaxWidth(60);
-
+        setResizable(false);
+        setSize(Tema.RESOLUCAO_PADRAO);
+        setPreferredSize(Tema.RESOLUCAO_PADRAO);
         setLocationRelativeTo(null);
+
+        // Habilita a ordenação ao clicar no cabeçalho (Crescente / Decrescente)
+        javax.swing.table.TableRowSorter<javax.swing.table.DefaultTableModel> sorter
+                = new javax.swing.table.TableRowSorter<>(modeloTabela);
+        // Garante que a coluna 0 (ID) ordene como número inteiro (1, 2, 10...) e não texto ("1", "10", "2")
+        sorter.setComparator(0, (o1, o2) -> Integer.compare((Integer) o1, (Integer) o2));
+        tabelaCliente.setRowSorter(sorter);
+
+        // Tooltip com o caminho do arquivo CSV (Extra 9.1)
+        configurarDicaArquivoCsv();
+
+        // Duplo clique na tabela para focar no campo Nome (Extra 8.1)
+        configurarDuploCliqueTabela();
+
+        // Tecla DELETE para remover cliente (Extra 8.2)
+        configurarTeclaDeleteTabela();
+
         configurarSelecaoTabela();
         configurarEdicaoTabela();
 
-        // Permite cadastrar ou salvar edição pressionando ENTER no campo telefone
         campoTelefone.addActionListener(e -> salvarOuEditarCliente());
 
-        // Carrega os clientes de teste
-        carregarCliente();
+        // Carrega do arquivo CSV clientes.csv (Aula 9 e 10)
+        carregarClientesDoArquivo();
+    }
 
-        // Atualiza o título e a quantidade de clientes
-        atualizarTitulo();
+    private void customizarVisual() {
+        Tema.estilizarBotaoPrimario(botaoCadastrar);
+        Tema.estilizarBotaoNeutro(jButton1); // Botão Editar
+        Tema.estilizarBotaoNeutro(botaoLimpar);
+        Tema.estilizarBotaoNeutro(botaoVoltar);
+        Tema.estilizarBotaoPerigo(botaoRemover);
+
+        Tema.estilizarCampoTexto(campoNome);
+        Tema.estilizarCampoTexto(campoEmail);
+        Tema.estilizarCampoTexto(campoTelefone);
+    }
+
+    /**
+     * Extra 9.1: Mostra o caminho absoluto do arquivo CSV como dica.
+     */
+    private void configurarDicaArquivoCsv() {
+        String caminho = clienteDAO.getCaminhoAbsoluto();
+        String tooltip = "<html><body style='padding: 4px; font-family: Segoe UI;'>"
+                + "<b>Arquivo de Dados:</b> " + caminho
+                + "<br><i>Os registros são salvos automaticamente no formato CSV.</i></body></html>";
+        tabelaCliente.setToolTipText(tooltip);
+        jScrollPane1.setToolTipText(tooltip);
+    }
+
+    /**
+     * Extra 8.1: Duplo clique na linha seleciona o cliente e leva o foco ao
+     * campo Nome.
+     */
+    private void configurarDuploCliqueTabela() {
+        tabelaCliente.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (e.getClickCount() == 2 && SwingUtilitiesIsLeftButton(e)) {
+                    int linhaView = tabelaCliente.getSelectedRow();
+                    if (linhaView >= 0) {
+                        preencherCamposComLinhaSelecionada(linhaView);
+                        campoNome.requestFocus();
+                        campoNome.selectAll();
+                    }
+                }
+            }
+        });
+    }
+
+    private boolean SwingUtilitiesIsLeftButton(MouseEvent e) {
+        return javax.swing.SwingUtilities.isLeftMouseButton(e);
+    }
+
+    /**
+     * Extra 8.2: Tecla DELETE remove o cliente selecionado.
+     */
+    private void configurarTeclaDeleteTabela() {
+        tabelaCliente.addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyPressed(KeyEvent e) {
+                if (e.getKeyCode() == KeyEvent.VK_DELETE) {
+                    removerCliente();
+                }
+            }
+        });
+    }
+
+    private void preencherCamposComLinhaSelecionada(int linhaView) {
+        int linhaModel = tabelaCliente.convertRowIndexToModel(linhaView);
+        if (linhaModel >= 0 && linhaModel < clientes.size()) {
+            Cliente c = clientes.get(linhaModel);
+            idSelecionado = c.getId();
+            campoNome.setText(c.getNome());
+            campoEmail.setText(c.getEmail());
+            campoTelefone.setText(c.getTelefone());
+            rotuloStatus.setText("Editando: #" + c.getId() + " - " + c.getNome());
+        }
     }
 
     private void configurarSelecaoTabela() {
@@ -56,15 +143,7 @@ public class TelaCadastroCliente extends javax.swing.JFrame {
             if (!e.getValueIsAdjusting() && !atualizandoTabela) {
                 int linhaView = tabelaCliente.getSelectedRow();
                 if (linhaView >= 0) {
-                    int linhaModel = tabelaCliente.convertRowIndexToModel(linhaView);
-                    if (linhaModel >= 0 && linhaModel < clientes.size()) {
-                        Cliente c = clientes.get(linhaModel);
-                        idSelecionado = c.getId();
-                        campoNome.setText(c.getNome());
-                        campoEmail.setText(c.getEmail());
-                        campoTelefone.setText(c.getTelefone());
-                        rotuloStatus.setText("Editando cliente #" + c.getId() + " (" + c.getNome() + ")");
-                    }
+                    preencherCamposComLinhaSelecionada(linhaView);
                 }
             }
         });
@@ -80,7 +159,6 @@ public class TelaCadastroCliente extends javax.swing.JFrame {
             if (linha < 0 || coluna < 1 || linha >= clientes.size()) {
                 return;
             }
-
             Object valorObj = modeloTabela.getValueAt(linha, coluna);
             String novoValor = valorObj == null ? "" : valorObj.toString().trim();
             Cliente cliente = clientes.get(linha);
@@ -116,21 +194,25 @@ public class TelaCadastroCliente extends javax.swing.JFrame {
                     cliente.setTelefone(novoValor);
             }
 
+            // Persiste no arquivo CSV (Aula 10)
+            clienteDAO.salvarTodos(clientes);
+
             if (Objects.equals(idSelecionado, cliente.getId())) {
                 campoNome.setText(cliente.getNome());
                 campoEmail.setText(cliente.getEmail());
                 campoTelefone.setText(cliente.getTelefone());
-                rotuloStatus.setText("Editando cliente #" + cliente.getId() + " (" + cliente.getNome() + ")");
+                rotuloStatus.setText("Editando: #" + cliente.getId() + " - " + cliente.getNome());
             }
         });
     }
 
-    // Atualiza os dados exibidos na JTable
     private void atualizarTabela() {
         atualizandoTabela = true;
         try {
-            modeloTabela.setRowCount(0);
+            // Garante ordenação alfabética (Extra 10.2)
+            ClienteDAO.ordenarPorNome(clientes);
 
+            modeloTabela.setRowCount(0);
             for (Cliente cliente : clientes) {
                 modeloTabela.addRow(new Object[]{
                     cliente.getId(),
@@ -142,51 +224,32 @@ public class TelaCadastroCliente extends javax.swing.JFrame {
         } finally {
             atualizandoTabela = false;
         }
-
-        // Atualiza a quantidade de clientes
-        rotuloStatus.setText(
-                "Total: " + clientes.size() + " Clientes."
-        );
-
+        rotuloStatus.setText("Total: " + clientes.size() + " cliente(s) carregado(s).");
         atualizarTitulo();
     }
 
-    // Atualiza o título da janela
     private void atualizarTitulo() {
-
-        setTitle(
-                "Cadastro de Clientes - "
-                + clientes.size() + " Clientes"
-        );
-    }
-
-    // Carrega os clientes de teste
-    private void carregarCliente() {
-
-        clientes.add(new Cliente(
-                proximoId++,
-                "Peter Parker",
-                "pparker@email.com",
-                "51999877765"
-        ));
-
-        clientes.add(new Cliente(
-                proximoId++,
-                "Bruce Wayne",
-                "bwayne@email.com",
-                "51999877766"
-        ));
-
-        // Exibe os clientes na tabela
-        atualizarTabela();
+        setTitle("Cadastro de Clientes (" + clientes.size() + " registros)");
     }
 
     /**
-     * This method is called from within the constructor to initialize the form.
-     * WARNING: Do NOT modify this code. The content of this method is always
-     * regenerated by the Form Editor.
+     * Carrega os clientes do arquivo CSV persistido (Aula 9 e 10).
      */
-    @SuppressWarnings("unchecked")
+    private void carregarClientesDoArquivo() {
+        this.clientes = clienteDAO.listarTodos();
+        atualizarTabela();
+    }
+
+    private int gerarProximoId() {
+        int maiorId = 0;
+        for (Cliente c : clientes) {
+            if (c.getId() > maiorId) {
+                maiorId = c.getId();
+            }
+        }
+        return maiorId + 1;
+    }
+
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
@@ -375,44 +438,36 @@ public class TelaCadastroCliente extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void campoNomeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_campoNomeActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_campoNomeActionPerformed
+    private void campoNomeActionPerformed(java.awt.event.ActionEvent evt) {
+    }
 
-    private void campoEmailActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_campoEmailActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_campoEmailActionPerformed
+    private void campoEmailActionPerformed(java.awt.event.ActionEvent evt) {
+    }
 
-    private void campoTelefoneActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_campoTelefoneActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_campoTelefoneActionPerformed
+    private void campoTelefoneActionPerformed(java.awt.event.ActionEvent evt) {
+    }
 
-    private void botaoCadastrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_botaoCadastrarActionPerformed
+    private void botaoCadastrarActionPerformed(java.awt.event.ActionEvent evt) {
         adicionarCliente();
-    }//GEN-LAST:event_botaoCadastrarActionPerformed
+    }
 
-    private void botaoVoltarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_botaoVoltarActionPerformed
+    private void botaoVoltarActionPerformed(java.awt.event.ActionEvent evt) {
         dispose();
-    }//GEN-LAST:event_botaoVoltarActionPerformed
+    }
 
-    private void botaoLimparActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_botaoLimparActionPerformed
+    private void botaoLimparActionPerformed(java.awt.event.ActionEvent evt) {
         limparCampos();
-    }//GEN-LAST:event_botaoLimparActionPerformed
+    }
 
-    private void botaoSalvarEditarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_botaoSalvarEditarActionPerformed
+    private void botaoRemoverActionPerformed(java.awt.event.ActionEvent evt) {
+        removerCliente();
+    }
+
+    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {
         salvarOuEditarCliente();
-    }//GEN-LAST:event_botaoSalvarEditarActionPerformed
-
-    private void botaoRemoverActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_botaoRemoverActionPerformed
-        removerCliente();        // TODO add your handling code here:
-    }//GEN-LAST:event_botaoRemoverActionPerformed
-
-    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-        salvarOuEditarCliente();        // TODO add your handling code here:
-    }//GEN-LAST:event_jButton1ActionPerformed
+    }
 
     private void removerCliente() {
-        // 1. Verifica se algum cliente foi selecionado na tabela
         if (idSelecionado == null) {
             JOptionPane.showMessageDialog(
                     this,
@@ -423,7 +478,6 @@ public class TelaCadastroCliente extends javax.swing.JFrame {
             return;
         }
 
-        // 2. Busca o cliente pelo ID para exibir o nome na confirmação
         Cliente clienteParaRemover = null;
         for (Cliente cliente : clientes) {
             if (Objects.equals(cliente.getId(), idSelecionado)) {
@@ -436,7 +490,6 @@ public class TelaCadastroCliente extends javax.swing.JFrame {
             return;
         }
 
-        // 3. Pede confirmação antes de excluir
         int confirmacao = JOptionPane.showConfirmDialog(
                 this,
                 "Tem certeza que deseja remover o cliente \"" + clienteParaRemover.getNome() + "\"?",
@@ -449,24 +502,19 @@ public class TelaCadastroCliente extends javax.swing.JFrame {
             return;
         }
 
-        // 4. Remove da lista, reorganiza os IDs em sequência, atualiza a tela e limpa os campos
         String nomeRemovido = clienteParaRemover.getNome();
         clientes.remove(clienteParaRemover);
 
-        int novoId = 1;
-        for (Cliente cliente : clientes) {
-            cliente.setId(novoId++);
-        }
+        // Persistência no CSV com substituição segura (Aula 10)
+        clienteDAO.salvarTodos(clientes);
 
         atualizarTabela();
-
         JOptionPane.showMessageDialog(
                 this,
                 "Cliente \"" + nomeRemovido + "\" removido com sucesso.",
-                "Cadastro Removido",
+                "Registro Excluído",
                 JOptionPane.INFORMATION_MESSAGE
         );
-
         limparCampos();
     }
 
@@ -481,14 +529,13 @@ public class TelaCadastroCliente extends javax.swing.JFrame {
         if (telefone.isEmpty()) {
             camposFaltando.add("Telefone");
         }
+
         if (camposFaltando.isEmpty()) {
             return null;
         }
-        return "Não é possível salvar com campo(s) em branco. Preencha obrigatoriamente: "
-                + String.join(", ", camposFaltando) + ".";
+        return "Preencha obrigatoriamente os seguintes campos: " + String.join(", ", camposFaltando) + ".";
     }
 
-    // Salva edição se houver cliente selecionado, ou cadastra um novo cliente
     private void salvarOuEditarCliente() {
         String nome = campoNome.getText().trim();
         String email = campoEmail.getText().trim();
@@ -499,16 +546,9 @@ public class TelaCadastroCliente extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(
                     this,
                     mensagemErro,
-                    "Validação de Dados - Campos Obrigatórios",
+                    "Validação de Dados",
                     JOptionPane.WARNING_MESSAGE
             );
-            if (nome.isEmpty()) {
-                campoNome.requestFocus();
-            } else if (email.isEmpty()) {
-                campoEmail.requestFocus();
-            } else {
-                campoTelefone.requestFocus();
-            }
             return;
         }
 
@@ -531,48 +571,28 @@ public class TelaCadastroCliente extends javax.swing.JFrame {
         if (!encontrado) {
             JOptionPane.showMessageDialog(
                     this,
-                    "O cliente selecionado não foi encontrado na lista.",
-                    "Cliente Não Encontrado",
+                    "O cliente selecionado não foi localizado na lista.",
+                    "Aviso",
                     JOptionPane.WARNING_MESSAGE
             );
             limparCampos();
             return;
         }
 
+        // Persiste alteração no CSV (Aula 10)
+        clienteDAO.salvarTodos(clientes);
         atualizarTabela();
 
         JOptionPane.showMessageDialog(
                 this,
-                "Dados do cliente \"" + nome + "\" atualizados com sucesso.",
+                "Dados de \"" + nome + "\" atualizados com sucesso!",
                 "Cadastro Atualizado",
                 JOptionPane.INFORMATION_MESSAGE
         );
-
         limparCampos();
     }
 
-    // Método responsável por cadastrar um novo cliente
-// Retorna o menor ID inteiro positivo que não está em uso
-    private int obterProximoIdDisponivel() {
-        int idCandidato = 1;
-        while (true) {
-            boolean emUso = false;
-            for (Cliente c : clientes) {
-                if (c.getId() == idCandidato) {
-                    emUso = true;
-                    break;
-                }
-            }
-            if (!emUso) {
-                return idCandidato;
-            }
-            idCandidato++;
-        }
-    }
-
-    // Método responsável por cadastrar um novo cliente
     private void adicionarCliente() {
-
         String nome = campoNome.getText().trim();
         String email = campoEmail.getText().trim();
         String telefone = campoTelefone.getText().trim();
@@ -582,65 +602,50 @@ public class TelaCadastroCliente extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(
                     this,
                     mensagemErro,
-                    "Validação de Dados - Campos Obrigatórios",
+                    "Validação de Dados",
                     JOptionPane.WARNING_MESSAGE
             );
-            if (nome.isEmpty()) {
-                campoNome.requestFocus();
-            } else if (email.isEmpty()) {
-                campoEmail.requestFocus();
-            } else {
-                campoTelefone.requestFocus();
-            }
             return;
         }
 
-        // Cria o novo cliente usando o menor ID livre
         Cliente novoCliente = new Cliente(
-                obterProximoIdDisponivel(),
+                gerarProximoId(),
                 nome,
                 email,
                 telefone
         );
 
-        // ADICIONA O CLIENTE NA LISTA
         clientes.add(novoCliente);
 
-        // ATUALIZA A TABELA COM O NOVO CLIENTE
-        atualizarTabela();
+        // Salva imediatamente no CSV (Aula 9 e 10)
+        clienteDAO.salvarTodos(clientes);
 
-        // Exibe mensagem de sucesso
+        atualizarTabela();
         JOptionPane.showMessageDialog(
                 this,
-                "Cliente \"" + novoCliente.getNome()
-                + "\" cadastrado com sucesso.",
-                "Cadastro Concluído",
+                "Cliente \"" + novoCliente.getNome() + "\" cadastrado com sucesso!",
+                "Cadastro Realizado",
                 JOptionPane.INFORMATION_MESSAGE
         );
-
-        // Limpa os campos após cadastrar
         limparCampos();
     }
 
-    // Método responsável por limpar os campos
     private void limparCampos() {
-
         idSelecionado = null;
         tabelaCliente.clearSelection();
         campoNome.setText("");
         campoEmail.setText("");
         campoTelefone.setText("");
-
-        // Mantém a quantidade atualizada no status
-        rotuloStatus.setText(
-                "Total: " + clientes.size() + " Clientes."
-        );
-
-        // Atualiza o título da janela
+        rotuloStatus.setText("Total: " + clientes.size() + " cliente(s) cadastrado(s).");
         atualizarTitulo();
-
-        // Retorna o cursor para o campo Nome
         campoNome.requestFocus();
+    }
+
+    public static void main(String args[]) {
+        Tema.aplicar();
+        java.awt.EventQueue.invokeLater(() -> {
+            new TelaCadastroCliente().setVisible(true);
+        });
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -660,11 +665,4 @@ public class TelaCadastroCliente extends javax.swing.JFrame {
     private javax.swing.JLabel rotuloTituloCadastro;
     private javax.swing.JTable tabelaCliente;
     // End of variables declaration//GEN-END:variables
-
-    public static void main(String args[]) {
-
-        java.awt.EventQueue.invokeLater(() -> {
-            new TelaCadastroCliente().setVisible(true);
-        });
-    }
 }

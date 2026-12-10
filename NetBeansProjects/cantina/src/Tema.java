@@ -1,73 +1,53 @@
 
 import java.awt.*;
 import javax.swing.*;
-import javax.swing.plaf.*;
+import javax.swing.border.Border;
+import javax.swing.plaf.basic.BasicButtonUI;
 
+// Janela fixada em 1024 × 700 px pois é o padrão atual de mercado para ser a resolução da janela
 public class Tema {
 
-    // =========================================================================
-    // PALETA PRINCIPAL — DARK THEME CANTINA / BISTRÔ (ALTO CONTRASTE)
-    // =========================================================================
-    public static final Color FUNDO = new Color(0x0F1216);             // Carvão escuro (fundo principal)
-    public static final Color SUPERFICIE = new Color(0x181D24);        // Grafite escuro (campos, cards e diálogos)
-    public static final Color SUPERFICIE_ALTA = new Color(0x222A34);   // Ardósia elevada (cabeçalhos e áreas ativas)
-    public static final Color FUNDO_TABELA = new Color(0x13181E);      // Linha alternada de tabela / comanda
+    public static final Color FUNDO = new Color(0x0C1014);
+    public static final Color SUPERFICIE = new Color(0x151B23);
+    public static final Color SUPERFICIE_ALTA = new Color(0x212833);
+    public static final Color FUNDO_TABELA = new Color(0x10151B);
+    public static final Color TEXTO = new Color(0xF3F6FB);
+    public static final Color TEXTO_SECUNDARIO = new Color(0x94A3B8);
+    public static final Color TEXTO_SOB_BOTAO = Color.WHITE;
 
-    public static final Color TEXTO = new Color(0xF8FAFC);             // Branco suave nítido (leitura principal)
-    public static final Color TEXTO_SECUNDARIO = new Color(0xA8B3C2);  // Cinza-prata legível (legendas e rótulos)
-    public static final Color TEXTO_SOB_BOTAO = Color.WHITE;           // Branco puro em todos os botões
+    public static final Color VERDE_DESTAQUE = new Color(0x10B981);
+    public static final Color VERDE_TOPO = new Color(0x059669);
+    public static final Color VERDE_BASE = new Color(0x047857);
+    public static final Color VERDE_HOVER_TOPO = new Color(0x10B981);
+    public static final Color VERDE_HOVER_BASE = new Color(0x059669);
 
-    // SELEÇÃO DE ALTO CONTRASTE (CAMPOS, COMBOBOX E TABELAS)
-    public static final Color SELECAO_FUNDO = new Color(0x1E6B47);     // Verde-esmeralda escuro forte para seleção
-    public static final Color SELECAO_TEXTO = Color.WHITE;           // Texto branco nítido sobre seleção
-    public static final Color SELECAO_HOVER = new Color(0x278358);     // Hover na lista suspensa / seleção ativa
+    public static final Color ACENTO = new Color(0xF59E0B);
+    public static final Color ACENTO_BRILHO = new Color(0xFBBF24);
 
-    // ACENTO PRINCIPAL — BRONZE / ÂMBAR QUENTE
-    public static final Color ACENTO = new Color(0xD9822B);
-    public static final Color ACENTO_BRILHO = new Color(0xF3A84B);
-    public static final Color ACENTO_ESCURO = new Color(0x8C4D10);
-    public static final Color SELECAO_SUAVE = SELECAO_FUNDO;
+    public static final Color BORDA = new Color(0x2D3748);
+    public static final Color BORDA_FOCO = new Color(0x10B981);
 
-    // VERDE ESMERALDA ESCURO — CONFIRMAÇÃO / PEDIDO / SALVAR
-    public static final Color DESTAQUE = new Color(0x195E3E);
-    public static final Color DESTAQUE_TOPO = new Color(0x268257);
-    public static final Color DESTAQUE_BASE = new Color(0x103E29);
-    public static final Color HOVER_TOPO = new Color(0x2F9C69);
-    public static final Color HOVER_BASE = new Color(0x154F34);
+    public static final Color VERMELHO_TOPO = new Color(0xEF4444);
+    public static final Color VERMELHO_BASE = new Color(0xB91C1C);
+    public static final Color VERMELHO_HOVER_TOPO = new Color(0xF87171);
+    public static final Color VERMELHO_HOVER_BASE = new Color(0xDC2626);
 
-    // TERRACOTA / VERMELHO ESCURO — AÇÕES DESTRUTIVAS ("NÃO" / EXCLUIR)
-    public static final Color VERMELHO_TOPO = new Color(0xC83E3B);
-    public static final Color VERMELHO_BASE = new Color(0x7A1C1D);
-    public static final Color VERMELHO_HOVER_TOPO = new Color(0xE04B48);
-    public static final Color VERMELHO_HOVER_BASE = new Color(0x942426);
+    public static final Color CINZA_TOPO = new Color(0x475569);
+    public static final Color CINZA_BASE = new Color(0x334155);
+    public static final Color CINZA_HOVER_TOPO = new Color(0x64748B);
+    public static final Color CINZA_HOVER_BASE = new Color(0x475569);
 
-    // ARDÓSIA / AVELÃ ESCURO — AÇÕES SECUNDÁRIAS ("CANCELAR")
-    public static final Color CANCELAR_TOPO = new Color(0x495565);
-    public static final Color CANCELAR_BASE = new Color(0x2B333E);
+    public static Color FUNDO_TELA = FUNDO;
 
-    // BORDAS E FOCO
-    public static final Color BORDA = new Color(0x323E4D);
-    public static final Color BORDA_FOCO = new Color(0xF3A84B);
+    // Resolução Padrão Corporativa Fixa de Mercado (Desktop HD 1024x700)
+    public static final Dimension RESOLUCAO_PADRAO = new Dimension(1024, 700);
 
-    // ALIASES DE COMPATIBILIDADE
-    public static final Color FUNDO_BRANCO = SUPERFICIE;
-    public static final Color AZUL_PRINCIPAL = SUPERFICIE_ALTA;
-    public static final Color AZUL_SECUNDARIO = CANCELAR_TOPO;
-    public static final Color AZUL_DESTAQUE = SELECAO_FUNDO;
-    public static final Color AZUL_BRILHO = ACENTO_BRILHO;
-    public static final Color AZUL_CLARO = SELECAO_FUNDO;
-
-    static Color FUNDO_TELA = FUNDO;
-
-    // =========================================================================
-    // HIERARQUIA TIPOGRÁFICA
-    // =========================================================================
-    public static final Font FONTE_TITULO = new Font("Serif", Font.BOLD, 21);
-    public static final Font FONTE_SUBTITULO = new Font("SansSerif", Font.BOLD, 16);
-    public static final Font FONTE_NORMAL = new Font("SansSerif", Font.PLAIN, 14);
-    public static final Font FONTE_NEGRITO = new Font("SansSerif", Font.BOLD, 14);
-    public static final Font FONTE_PEQUENA = new Font("SansSerif", Font.PLAIN, 12);
-    public static final Font FONTE_MONO = new Font("Monospaced", Font.BOLD, 13);
+    // Tipografia otimizada para 1024x700 (Escala Modular Harmônica)
+    public static final Font FONTE_TITULO = new Font("Segoe UI", Font.BOLD, 24);
+    public static final Font FONTE_SUBTITULO = new Font("Segoe UI Semibold", Font.PLAIN, 16);
+    public static final Font FONTE_NORMAL = new Font("Segoe UI", Font.PLAIN, 15);
+    public static final Font FONTE_NEGRITO = new Font("Segoe UI", Font.BOLD, 15);
+    public static final Font FONTE_PEQUENA = new Font("Segoe UI", Font.PLAIN, 13);
 
     public static void aplicar() {
         try {
@@ -78,10 +58,9 @@ public class Tema {
                 }
             }
         } catch (Exception e) {
-            System.err.println("Nao foi possivel aplicar o tema Nimbus.");
+            System.err.println("Nimbus Look and Feel não pôde ser carregado.");
         }
 
-        // CONFIGURAÇÕES GERAIS DO NIMBUS
         UIManager.put("control", FUNDO);
         UIManager.put("info", SUPERFICIE);
         UIManager.put("nimbusBase", SUPERFICIE_ALTA);
@@ -89,451 +68,146 @@ public class Tema {
         UIManager.put("nimbusLightBackground", SUPERFICIE);
         UIManager.put("text", TEXTO);
         UIManager.put("nimbusFocus", BORDA_FOCO);
-        UIManager.put("nimbusSelectionBackground", SELECAO_FUNDO);
-        UIManager.put("nimbusSelectedText", SELECAO_TEXTO);
+        UIManager.put("nimbusSelectionBackground", VERDE_BASE);
+        UIManager.put("nimbusSelectedText", TEXTO_SOB_BOTAO);
 
-        // PAINÉIS E RÓTULOS
         UIManager.put("Panel.background", FUNDO);
         UIManager.put("Label.foreground", TEXTO);
-        UIManager.put("TitledBorder.titleColor", ACENTO_BRILHO);
-        UIManager.put("TitledBorder.border", BorderFactory.createLineBorder(BORDA, 1));
+        UIManager.put("Label.font", FONTE_NORMAL);
 
-        // JANELAS DE AVISO (JOptionPane)
-        UIManager.put("OptionPane.background", SUPERFICIE);
-        UIManager.put("OptionPane.messageAreaBackground", SUPERFICIE);
-        UIManager.put("OptionPane.buttonAreaBackground", SUPERFICIE);
-        UIManager.put("OptionPane.foreground", TEXTO);
-        UIManager.put("OptionPane.messageForeground", TEXTO);
-        UIManager.put("OptionPane.border",
-                BorderFactory.createCompoundBorder(
-                        BorderFactory.createLineBorder(BORDA, 1),
-                        BorderFactory.createEmptyBorder(14, 16, 14, 16)
-                )
-        );
-
-        // BOTÕES PRINCIPAIS (DEGRADÊ VERDE-ESMERALDA ESCURO + TEXTO BRANCO)
-        UIManager.put("Button.foreground", TEXTO_SOB_BOTAO);
-        UIManager.put("Button.background", DESTAQUE);
-        UIManager.put("Button.contentMargins", new Insets(10, 22, 10, 22));
-        UIManager.put("Button.border", BorderFactory.createEmptyBorder(10, 20, 10, 20));
-
-        Painter<JComponent> painterVerdeNormal = criarDegradeBotao(DESTAQUE_TOPO, DESTAQUE_BASE);
-        Painter<JComponent> painterVerdeHover = criarDegradeBotao(HOVER_TOPO, HOVER_BASE);
-        Painter<JComponent> painterVerdePressed = criarDegradeBotao(DESTAQUE_BASE, new Color(0x092418));
-
-        UIManager.put("Button[Enabled].backgroundPainter", painterVerdeNormal);
-        UIManager.put("Button[Focused].backgroundPainter", painterVerdeNormal);
-        UIManager.put("Button[Default].backgroundPainter", painterVerdeNormal);
-        UIManager.put("Button[Default+Focused].backgroundPainter", painterVerdeNormal);
-        UIManager.put("Button[MouseOver].backgroundPainter", painterVerdeHover);
-        UIManager.put("Button[Focused+MouseOver].backgroundPainter", painterVerdeHover);
-        UIManager.put("Button[Default+MouseOver].backgroundPainter", painterVerdeHover);
-        UIManager.put("Button[Pressed].backgroundPainter", painterVerdePressed);
-        UIManager.put("Button[Default+Pressed].backgroundPainter", painterVerdePressed);
-        UIManager.put("Button[Disabled].backgroundPainter",
-                criarDegradeBotao(new Color(0x3B4956), new Color(0x28323B)));
-
-        // CAMPOS DE TEXTO E SENHA
         UIManager.put("TextField.background", SUPERFICIE);
         UIManager.put("TextField.foreground", TEXTO);
-        UIManager.put("TextField.caretForeground", ACENTO_BRILHO);
-        UIManager.put("TextField.selectionBackground", SELECAO_FUNDO);
-        UIManager.put("TextField.selectionForeground", SELECAO_TEXTO);
-        UIManager.put("TextField.contentMargins", new Insets(9, 12, 9, 12));
-        UIManager.put("TextField.border",
-                BorderFactory.createCompoundBorder(
-                        BorderFactory.createLineBorder(BORDA, 1),
-                        BorderFactory.createEmptyBorder(6, 10, 6, 10)
-                )
-        );
+        UIManager.put("TextField.caretForeground", VERDE_DESTAQUE);
+        UIManager.put("TextField.selectionBackground", VERDE_BASE);
+        UIManager.put("TextField.selectionForeground", TEXTO_SOB_BOTAO);
+        UIManager.put("TextField.font", FONTE_NORMAL);
 
         UIManager.put("PasswordField.background", SUPERFICIE);
         UIManager.put("PasswordField.foreground", TEXTO);
-        UIManager.put("PasswordField.caretForeground", ACENTO_BRILHO);
-        UIManager.put("PasswordField.selectionBackground", SELECAO_FUNDO);
-        UIManager.put("PasswordField.selectionForeground", SELECAO_TEXTO);
-        UIManager.put("PasswordField.contentMargins", new Insets(9, 12, 9, 12));
-        UIManager.put("PasswordField.border",
-                BorderFactory.createCompoundBorder(
-                        BorderFactory.createLineBorder(BORDA, 1),
-                        BorderFactory.createEmptyBorder(6, 10, 6, 10)
-                )
-        );
+        UIManager.put("PasswordField.caretForeground", VERDE_DESTAQUE);
+        UIManager.put("PasswordField.selectionBackground", VERDE_BASE);
+        UIManager.put("PasswordField.selectionForeground", TEXTO_SOB_BOTAO);
+        UIManager.put("PasswordField.font", FONTE_NORMAL);
 
-        UIManager.put("TextArea.background", SUPERFICIE);
-        UIManager.put("TextArea.foreground", TEXTO);
-        UIManager.put("TextArea.caretForeground", ACENTO_BRILHO);
-        UIManager.put("TextArea.selectionBackground", SELECAO_FUNDO);
-        UIManager.put("TextArea.selectionForeground", SELECAO_TEXTO);
-
-        // TABELAS
         UIManager.put("Table.background", SUPERFICIE);
         UIManager.put("Table.foreground", TEXTO);
         UIManager.put("Table.alternateRowColor", FUNDO_TABELA);
-        UIManager.put("Table.showGrid", true);
+        UIManager.put("Table.selectionBackground", VERDE_BASE);
+        UIManager.put("Table.selectionForeground", TEXTO_SOB_BOTAO);
         UIManager.put("Table.gridColor", BORDA);
-        UIManager.put("Table.selectionBackground", SELECAO_FUNDO);
-        UIManager.put("Table.selectionForeground", SELECAO_TEXTO);
-        UIManager.put("Table.rowHeight", 36);
-        UIManager.put("Table.focusCellHighlightBorder",
-                BorderFactory.createLineBorder(BORDA_FOCO, 2));
+        UIManager.put("Table.font", FONTE_NORMAL);
 
-        // CABEÇALHO DAS TABELAS COM DEGRADÊ
         UIManager.put("TableHeader.background", SUPERFICIE_ALTA);
         UIManager.put("TableHeader.foreground", TEXTO);
         UIManager.put("TableHeader.font", FONTE_NEGRITO);
-        UIManager.put("TableHeader.backgroundPainter",
-                criarDegradeCabecalho(SUPERFICIE_ALTA, SUPERFICIE));
-        UIManager.put("TableHeader.cellBorder",
-                BorderFactory.createCompoundBorder(
-                        BorderFactory.createMatteBorder(0, 0, 2, 1, ACENTO),
-                        BorderFactory.createEmptyBorder(6, 10, 6, 10)
-                )
-        );
 
-        // COMBOBOX E LISTAS DE SELEÇÃO
-        UIManager.put("ComboBox.background", SUPERFICIE);
-        UIManager.put("ComboBox.foreground", TEXTO);
-        UIManager.put("ComboBox.selectionBackground", SELECAO_FUNDO);
-        UIManager.put("ComboBox.selectionForeground", SELECAO_TEXTO);
-        UIManager.put("ComboBox.buttonBackground", SUPERFICIE_ALTA);
-        UIManager.put("List.background", SUPERFICIE);
-        UIManager.put("List.foreground", TEXTO);
-        UIManager.put("List.selectionBackground", SELECAO_FUNDO);
-        UIManager.put("List.selectionForeground", SELECAO_TEXTO);
-
-        // CHECKBOX, RADIOBUTTON E SCROLLBAR
-        UIManager.put("CheckBox.foreground", TEXTO);
-        UIManager.put("CheckBox.background", FUNDO);
-        UIManager.put("RadioButton.foreground", TEXTO);
-        UIManager.put("RadioButton.background", FUNDO);
-
-        UIManager.put("ScrollBar.background", FUNDO);
-        UIManager.put("ScrollBar.thumb", CANCELAR_TOPO);
-        UIManager.put("ScrollBar.thumbDarkShadow", FUNDO);
-        UIManager.put("ScrollBar.thumbHighlight", ACENTO_BRILHO);
-        UIManager.put("ScrollBar.track", FUNDO_TABELA);
-
-        // HIERARQUIA DE FONTES
-        UIManager.put("defaultFont", FONTE_NORMAL);
-        UIManager.put("Label.font", FONTE_NORMAL);
-        UIManager.put("TitledBorder.font", FONTE_SUBTITULO);
-        UIManager.put("Button.font", FONTE_NEGRITO);
-        UIManager.put("TextField.font", FONTE_NORMAL);
-        UIManager.put("PasswordField.font", FONTE_NORMAL);
-        UIManager.put("TextArea.font", FONTE_NORMAL);
-        UIManager.put("ComboBox.font", FONTE_NORMAL);
-        UIManager.put("Table.font", FONTE_NORMAL);
-        UIManager.put("CheckBox.font", FONTE_NORMAL);
-        UIManager.put("RadioButton.font", FONTE_NORMAL);
-        UIManager.put("ToolTip.font", FONTE_PEQUENA);
         UIManager.put("ToolTip.background", SUPERFICIE_ALTA);
         UIManager.put("ToolTip.foreground", TEXTO);
-        UIManager.put("OptionPane.messageFont", FONTE_NORMAL);
-        UIManager.put("OptionPane.buttonFont", FONTE_NEGRITO);
+        UIManager.put("ToolTip.border", BorderFactory.createLineBorder(BORDA));
     }
 
-    // =========================================================================
-    // HELPERS VISUAIS PARA HIERARQUIA, CONTRASTE E PAINÉIS EM DEGRADÊ
-    // =========================================================================
-    public static JLabel criarTitulo(String texto) {
-        JLabel lbl = new JLabel(texto);
-        lbl.setFont(FONTE_TITULO);
-        lbl.setForeground(TEXTO);
-        return lbl;
+    public static void estilizarBotaoPrimario(JButton botao) {
+        configurarEstiloBotao(botao, VERDE_TOPO, VERDE_BASE, VERDE_HOVER_TOPO, VERDE_HOVER_BASE);
     }
 
-    public static JLabel criarSubtitulo(String texto) {
-        JLabel lbl = new JLabel(texto);
-        lbl.setFont(FONTE_SUBTITULO);
-        lbl.setForeground(ACENTO_BRILHO);
-        return lbl;
+    public static void estilizarBotaoPerigo(JButton botao) {
+        configurarEstiloBotao(botao, VERMELHO_TOPO, VERMELHO_BASE, VERMELHO_HOVER_TOPO, VERMELHO_HOVER_BASE);
     }
 
-    public static JLabel criarLegenda(String texto) {
-        JLabel lbl = new JLabel(texto);
-        lbl.setFont(FONTE_PEQUENA);
-        lbl.setForeground(TEXTO_SECUNDARIO);
-        return lbl;
+    public static void estilizarBotaoNeutro(JButton botao) {
+        configurarEstiloBotao(botao, CINZA_TOPO, CINZA_BASE, CINZA_HOVER_TOPO, CINZA_HOVER_BASE);
     }
 
-    public static void aplicarBotaoVerdeEscuro(JButton botao) {
-        configurarBotao(
-                botao,
-                DESTAQUE_TOPO,
-                DESTAQUE_BASE,
-                HOVER_TOPO,
-                HOVER_BASE
+    public static void estilizarCampoTexto(JTextField campo) {
+        campo.setBackground(SUPERFICIE);
+        campo.setForeground(TEXTO);
+        campo.setCaretColor(VERDE_DESTAQUE);
+        Border bordaNormal = BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(BORDA, 1, true),
+                BorderFactory.createEmptyBorder(6, 10, 6, 10)
         );
-    }
-
-    public static <E> JComboBox<E> criarComboBox(E[] itens) {
-        JComboBox<E> combo = new JComboBox<>(itens);
-        configurarComboBox(combo);
-        return combo;
-    }
-
-    public static <E> void configurarComboBox(JComboBox<E> combo) {
-        combo.setFont(FONTE_NORMAL);
-        combo.setBackground(SUPERFICIE);
-        combo.setForeground(TEXTO);
-        combo.setRenderer(new DefaultListCellRenderer() {
+        Border bordaFoco = BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(BORDA_FOCO, 2, true),
+                BorderFactory.createEmptyBorder(5, 9, 5, 9)
+        );
+        campo.setBorder(bordaNormal);
+        campo.addFocusListener(new java.awt.event.FocusAdapter() {
             @Override
-            public Component getListCellRendererComponent(
-                    JList<?> list,
-                    Object value,
-                    int index,
-                    boolean isSelected,
-                    boolean cellHasFocus
-            ) {
-                JLabel lbl = (JLabel) super.getListCellRendererComponent(
-                        list, value, index, isSelected, cellHasFocus
-                );
-                lbl.setFont(FONTE_NORMAL);
-                lbl.setBorder(BorderFactory.createEmptyBorder(6, 10, 6, 10));
-                if (isSelected) {
-                    lbl.setBackground(SELECAO_FUNDO);
-                    lbl.setForeground(SELECAO_TEXTO);
-                } else {
-                    lbl.setBackground(index % 2 == 0 ? SUPERFICIE : FUNDO_TABELA);
-                    lbl.setForeground(TEXTO);
-                }
-                return lbl;
+            public void focusGained(java.awt.event.FocusEvent e) {
+                campo.setBorder(bordaFoco);
+            }
+
+            @Override
+            public void focusLost(java.awt.event.FocusEvent e) {
+                campo.setBorder(bordaNormal);
             }
         });
     }
 
-    public static JPanel criarPainelDegrade(Color topo, Color base) {
-        return new JPanel(new BorderLayout()) {
-            @Override
-            protected void paintComponent(Graphics g) {
-                super.paintComponent(g);
-                Graphics2D g2 = (Graphics2D) g.create();
-                try {
-                    g2.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
-                    g2.setPaint(new GradientPaint(0, 0, topo, 0, getHeight(), base));
-                    g2.fillRect(0, 0, getWidth(), getHeight());
-                } finally {
-                    g2.dispose();
-                }
-            }
-        };
-    }
-
-    public static void personalizarAviso(JOptionPane painel) {
-        painel.setBackground(SUPERFICIE);
-        painel.setForeground(TEXTO);
-        painel.setFont(FONTE_NORMAL);
-        painel.setOpaque(true);
-
-        SwingUtilities.invokeLater(() -> {
-            for (Component c : painel.getComponents()) {
-                personalizarComponente(c);
-            }
-        });
-    }
-
-    private static void personalizarComponente(Component c) {
-        if (c instanceof JPanel) {
-            c.setBackground(SUPERFICIE);
-            ((JPanel) c).setOpaque(true);
-        }
-
-        if (c instanceof JLabel) {
-            c.setForeground(TEXTO);
-            c.setBackground(SUPERFICIE);
-            if (c.getFont() == null) {
-                c.setFont(FONTE_NORMAL);
-            }
-        }
-
-        if (c instanceof JComboBox<?>) {
-            configurarComboBox((JComboBox<?>) c);
-        }
-
-        if (c instanceof JButton) {
-            JButton b = (JButton) c;
-            b.setFont(FONTE_NEGRITO);
-            b.setForeground(TEXTO_SOB_BOTAO);
-            String t = b.getText();
-
-            if (t != null) {
-                t = t.trim().toLowerCase();
-
-                if (t.equals("sim") || t.equals("yes") || t.equals("ok") || t.equals("confirmar")) {
-                    configurarBotao(
-                            b,
-                            DESTAQUE_TOPO,
-                            DESTAQUE_BASE,
-                            HOVER_TOPO,
-                            HOVER_BASE
-                    );
-                } else if (t.equals("não") || t.equals("nao") || t.equals("no") || t.equals("excluir")) {
-                    configurarBotao(
-                            b,
-                            VERMELHO_TOPO,
-                            VERMELHO_BASE,
-                            VERMELHO_HOVER_TOPO,
-                            VERMELHO_HOVER_BASE
-                    );
-                } else if (t.equals("cancelar") || t.equals("cancel") || t.equals("fechar")) {
-                    configurarBotao(
-                            b,
-                            CANCELAR_TOPO,
-                            CANCELAR_BASE,
-                            ACENTO_BRILHO,
-                            ACENTO_ESCURO
-                    );
-                } else {
-                    aplicarBotaoVerdeEscuro(b);
-                }
-            } else {
-                aplicarBotaoVerdeEscuro(b);
-            }
-        }
-
-        if (c instanceof Container) {
-            for (Component filho : ((Container) c).getComponents()) {
-                personalizarComponente(filho);
-            }
-        }
-    }
-
-    private static void configurarBotao(
-            JButton b,
-            Color topo,
-            Color base,
-            Color hoverTopo,
-            Color hoverBase
-    ) {
-        b.setForeground(TEXTO_SOB_BOTAO);
-        b.setBackground(base);
+    private static void configurarEstiloBotao(JButton b, Color topo, Color base, Color hoverTopo, Color hoverBase) {
         b.setFont(FONTE_NEGRITO);
+        b.setForeground(TEXTO_SOB_BOTAO);
         b.setOpaque(false);
         b.setContentAreaFilled(false);
-        b.setBorderPainted(false);
         b.setFocusPainted(false);
+        b.setBorderPainted(false);
         b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        b.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
 
-        b.setUI(new javax.swing.plaf.basic.BasicButtonUI() {
+        // Garante que o botão tenha margem interna e nunca fique minúsculo
+        b.setMargin(new Insets(8, 20, 8, 20));
+
+        Dimension pref = b.getPreferredSize();
+        int largura = Math.max(pref.width, 110);
+        int altura = Math.max(pref.height, 38);
+        b.setPreferredSize(new Dimension(largura, altura));
+
+        b.setUI(new BasicButtonUI() {
+            @Override
+            public Dimension getPreferredSize(JComponent c) {
+                Dimension d = super.getPreferredSize(c);
+                if (d != null) {
+                    d.width = Math.max(d.width + 32, 110);
+                    d.height = Math.max(d.height + 12, 38);
+                }
+                return d;
+            }
+
             @Override
             public void paint(Graphics g, JComponent c) {
-                AbstractButton botao = (AbstractButton) c;
-                ButtonModel m = botao.getModel();
-
-                Color ct = m.isRollover() ? hoverTopo : topo;
-                Color cb = m.isRollover() ? hoverBase : base;
-
-                if (!botao.isEnabled()) {
-                    ct = new Color(0x3B4956);
-                    cb = new Color(0x28323B);
-                } else if (m.isPressed()) {
-                    ct = base;
-                    cb = new Color(0x092418);
-                }
+                AbstractButton btn = (AbstractButton) c;
+                ButtonModel m = btn.getModel();
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
                 int w = c.getWidth();
                 int h = c.getHeight();
 
-                Graphics2D g2 = (Graphics2D) g.create();
-                try {
-                    g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                    g2.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
-
-                    g2.setPaint(new GradientPaint(0, 0, ct, 0, h, cb));
-                    g2.fillRoundRect(1, 1, Math.max(1, w - 3), Math.max(1, h - 3), 14, 14);
-
-                    g2.setColor(new Color(255, 255, 255, 65));
-                    g2.drawRoundRect(1, 1, Math.max(1, w - 3), Math.max(1, h - 3), 14, 14);
-                } finally {
-                    g2.dispose();
+                Color c1 = m.isRollover() ? hoverTopo : topo;
+                Color c2 = m.isRollover() ? hoverBase : base;
+                if (m.isPressed()) {
+                    c1 = base;
+                    c2 = topo;
+                }
+                if (!btn.isEnabled()) {
+                    c1 = new Color(0x334155);
+                    c2 = new Color(0x1E293B);
                 }
 
-                botao.setForeground(TEXTO_SOB_BOTAO);
+                // Sombra sutil
+                g2.setColor(new Color(0, 0, 0, 75));
+                g2.fillRoundRect(2, 3, w - 4, h - 3, 12, 12);
+
+                // Gradiente de fundo do botão
+                g2.setPaint(new GradientPaint(0, 0, c1, 0, h, c2));
+                g2.fillRoundRect(1, 1, w - 2, h - 3, 12, 12);
+
+                // Linha de contorno fina (brilho)
+                g2.setColor(new Color(255, 255, 255, 45));
+                g2.drawRoundRect(1, 1, w - 3, h - 4, 12, 12);
+
+                g2.dispose();
                 super.paint(g, c);
             }
-
-            @Override
-            protected void paintText(Graphics g, AbstractButton b, Rectangle textRect, String text) {
-                b.setForeground(TEXTO_SOB_BOTAO);
-                Graphics2D g2 = (Graphics2D) g.create();
-                try {
-                    g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-                    g2.setFont(b.getFont());
-                    FontMetrics fm = g2.getFontMetrics();
-                    int x = textRect.x;
-                    int y = textRect.y + fm.getAscent();
-
-                    g2.setColor(new Color(0, 0, 0, 125));
-                    g2.drawString(text, x, y + 1);
-
-                    g2.setColor(TEXTO_SOB_BOTAO);
-                    g2.drawString(text, x, y);
-                } finally {
-                    g2.dispose();
-                }
-            }
         });
-    }
-
-    private static Painter<JComponent> criarDegradeCabecalho(Color topo, Color base) {
-        return (g, c, w, h) -> {
-            if (w <= 0 || h <= 0) {
-                return;
-            }
-            Graphics2D g2 = (Graphics2D) g.create();
-            try {
-                g2.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
-                g2.setPaint(new GradientPaint(0, 0, topo, 0, h, base));
-                g2.fillRect(0, 0, w, h);
-            } finally {
-                g2.dispose();
-            }
-        };
-    }
-
-    private static Painter<JComponent> criarDegradeBotao(
-            Color topo,
-            Color base
-    ) {
-        return (g, c, w, h) -> {
-            if (w <= 0 || h <= 0) {
-                return;
-            }
-
-            if (c instanceof AbstractButton) {
-                c.setForeground(TEXTO_SOB_BOTAO);
-            }
-
-            Graphics2D g2 = (Graphics2D) g.create();
-            try {
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
-                g2.setRenderingHint(RenderingHints.KEY_ALPHA_INTERPOLATION, RenderingHints.VALUE_ALPHA_INTERPOLATION_QUALITY);
-
-                // SOMBRA PROFUNDA
-                g2.setColor(new Color(0, 0, 0, 110));
-                g2.fillRoundRect(1, 3, w - 3, h - 4, 14, 14);
-
-                // GRADIENTE PRINCIPAL
-                g2.setPaint(new GradientPaint(0, 0, topo, 0, h, base));
-                g2.fillRoundRect(1, 1, w - 3, h - 4, 14, 14);
-
-                // BRILHO SUPERIOR CONTIDO
-                g2.setColor(new Color(255, 255, 255, 24));
-                g2.fillRoundRect(3, 2, w - 7, Math.max(2, h / 5), 11, 11);
-
-                // BORDA SUPERIOR
-                g2.setColor(new Color(255, 255, 255, 70));
-                g2.drawRoundRect(1, 1, w - 3, h - 4, 14, 14);
-
-                // LINHA INFERIOR
-                g2.setColor(new Color(0, 0, 0, 80));
-                g2.drawLine(10, h - 4, w - 11, h - 4);
-            } finally {
-                g2.dispose();
-            }
-        };
     }
 }

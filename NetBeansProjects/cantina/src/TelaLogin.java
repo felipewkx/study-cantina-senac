@@ -1,409 +1,245 @@
 
-/*
- * Tela de Login - Cantina
- */
 public class TelaLogin extends javax.swing.JFrame {
 
     private final Autenticador autenticador = new Autenticador();
-
     private int tentativaLogin = 0;
 
     public TelaLogin() {
-
         initComponents();
-
         configurarJanela();
         configurarEventos();
+        personalizarDesign();
     }
 
-    // Configurações da janela
+    private void personalizarDesign() {
+        Tema.estilizarBotaoPrimario(botaoEntrar);
+        Tema.estilizarCampoTexto(campoUsuario);
+        campoSenha.setBackground(Tema.SUPERFICIE);
+        campoSenha.setForeground(Tema.TEXTO);
+        campoSenha.setCaretColor(Tema.VERDE_DESTAQUE);
+        campoSenha.setBorder(javax.swing.BorderFactory.createCompoundBorder(
+                javax.swing.BorderFactory.createLineBorder(Tema.BORDA, 1, true),
+                javax.swing.BorderFactory.createEmptyBorder(6, 10, 6, 10)
+        ));
+    }
+
     private void configurarJanela() {
-
-        setDefaultCloseOperation(
-                javax.swing.WindowConstants.EXIT_ON_CLOSE
-        );
-
+        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         java.awt.Container conteudoOriginal = getContentPane();
-
-        java.awt.Dimension tamanhoReal =
-                conteudoOriginal.getPreferredSize();
-
+        java.awt.Dimension tamanhoReal = conteudoOriginal.getPreferredSize();
         conteudoOriginal.setMinimumSize(tamanhoReal);
         conteudoOriginal.setMaximumSize(tamanhoReal);
 
-        javax.swing.JPanel painelCentralizador =
-                new javax.swing.JPanel(new java.awt.GridBagLayout());
-
+        javax.swing.JPanel painelCentralizador = new javax.swing.JPanel(new java.awt.GridBagLayout());
         painelCentralizador.setBackground(Tema.FUNDO_TELA);
-
-        painelCentralizador.add(
-                conteudoOriginal,
-                new java.awt.GridBagConstraints()
-        );
-
+        painelCentralizador.add(conteudoOriginal, new java.awt.GridBagConstraints());
         setContentPane(painelCentralizador);
 
-        java.awt.Dimension tamanhoJanela =
-                new java.awt.Dimension(800, 600);
-
-        setMinimumSize(tamanhoJanela);
-        setSize(tamanhoJanela);
-
+        // Fixa a resolução em 1024x700, impede maximização e centraliza
+        setResizable(false);
+        setSize(Tema.RESOLUCAO_PADRAO);
+        setPreferredSize(Tema.RESOLUCAO_PADRAO);
         setLocationRelativeTo(null);
-
         getRootPane().setDefaultButton(botaoEntrar);
     }
 
-    // Configura os eventos
     private void configurarEventos() {
-
         campoUsuario.addActionListener(e -> validarLogin());
-
         campoSenha.addActionListener(e -> validarLogin());
     }
 
-    // Autenticação
     private void validarLogin() {
-
         String usuarioDigitado = campoUsuario.getText().trim();
-
-        String senhaDigitada =
-                new String(campoSenha.getPassword()).trim();
+        String senhaDigitada = new String(campoSenha.getPassword()).trim();
 
         if (usuarioDigitado.isEmpty()) {
-
             javax.swing.JOptionPane.showMessageDialog(
                     this,
                     "Informe o usuário.",
                     "Atenção",
                     javax.swing.JOptionPane.WARNING_MESSAGE
             );
-
             campoUsuario.requestFocus();
             return;
         }
 
         if (senhaDigitada.isEmpty()) {
-
             javax.swing.JOptionPane.showMessageDialog(
                     this,
                     "Informe a senha.",
                     "Atenção",
                     javax.swing.JOptionPane.WARNING_MESSAGE
             );
-
             campoSenha.requestFocus();
             return;
         }
 
-        Usuario tentativa = new Usuario(
-                usuarioDigitado,
-                senhaDigitada
-        );
-
+        Usuario tentativa = new Usuario(usuarioDigitado, senhaDigitada);
         Usuario logado = autenticador.autenticar(tentativa);
 
         if (logado != null) {
-
-            // Abre a tela principal
-            TelaPrincipal telaPrincipal =
-                    new TelaPrincipal(logado, this);
-
+            TelaPrincipal telaPrincipal = new TelaPrincipal(logado, this);
             telaPrincipal.setVisible(true);
-
-            // Mantém o login vivo, mas oculto
             setVisible(false);
-
         } else {
-
             tentativaLogin++;
-
             if (tentativaLogin >= 3) {
-
                 javax.swing.JOptionPane.showMessageDialog(
                         this,
-                        "Número máximo de tentativas atingido.\n"
-                        + "Acesse novamente pela tela inicial.",
+                        "Número máximo de tentativas atingido.\nAguarde 3 segundos para tentar novamente.",
                         "Limite atingido",
                         javax.swing.JOptionPane.ERROR_MESSAGE
                 );
-
                 tentativaLogin = 0;
-
                 campoUsuario.setText("");
                 campoSenha.setText("");
-
                 botaoEntrar.setEnabled(false);
-
-                javax.swing.Timer temporizador =
-                        new javax.swing.Timer(3000, e -> {
-
+                javax.swing.Timer temporizador = new javax.swing.Timer(3000, e -> {
                     botaoEntrar.setEnabled(true);
                     campoUsuario.requestFocus();
-
                 });
-
                 temporizador.setRepeats(false);
                 temporizador.start();
-
             } else {
-
                 javax.swing.JOptionPane.showMessageDialog(
                         this,
-                        "Usuário ou senha inválidos.\n"
-                        + "Tentativa " + tentativaLogin + " de 3.",
+                        "Usuário ou senha inválidos.\nTentativa " + tentativaLogin + " de 3.",
                         "Erro de autenticação",
                         javax.swing.JOptionPane.ERROR_MESSAGE
                 );
-
                 campoSenha.setText("");
                 campoSenha.requestFocus();
             }
         }
     }
 
-    // Mostrar ou esconder senha
     private void alternarVisibilidadeSenha() {
-
-        campoSenha.setEchoChar(
-                caixaMostrarSenha.isSelected()
-                ? (char) 0
-                : '•'
-        );
+        campoSenha.setEchoChar(caixaMostrarSenha.isSelected() ? (char) 0 : '•');
     }
 
-    // Voltar para tela inicial
-    private void abrirTelaInicial() {
-
-        TelaInicial telaInicial = new TelaInicial();
-
-        telaInicial.setVisible(true);
-
-        dispose();
-    }
-
-    // Inicialização dos componentes
-    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
         rotuloUsuario = new javax.swing.JLabel();
         campoUsuario = new javax.swing.JTextField();
-
         rotuloSenha = new javax.swing.JLabel();
         campoSenha = new javax.swing.JPasswordField();
-
         rotuloAcessarConta = new javax.swing.JLabel();
-
         botaoEntrar = new javax.swing.JButton();
-        botaoVoltar = new javax.swing.JButton();
-
         caixaMostrarSenha = new javax.swing.JCheckBox();
 
-        setDefaultCloseOperation(
-                javax.swing.WindowConstants.EXIT_ON_CLOSE
-        );
+        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
-        rotuloUsuario.setFont(
-                new java.awt.Font("Yu Gothic UI", 0, 18)
-        );
-
+        rotuloUsuario.setFont(new java.awt.Font("Yu Gothic UI", 0, 18)); // NOI18N
         rotuloUsuario.setText("Usuário:");
 
-        rotuloSenha.setFont(
-                new java.awt.Font("Yu Gothic UI", 0, 18)
-        );
+        campoUsuario.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                campoUsuarioActionPerformed(evt);
+            }
+        });
 
+        rotuloSenha.setFont(new java.awt.Font("Yu Gothic UI", 0, 18)); // NOI18N
         rotuloSenha.setText("Senha:");
 
-        rotuloAcessarConta.setFont(
-                new java.awt.Font("Yu Gothic UI", 0, 24)
-        );
+        campoSenha.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                campoSenhaActionPerformed(evt);
+            }
+        });
 
+        rotuloAcessarConta.setFont(new java.awt.Font("Yu Gothic UI", 0, 24)); // NOI18N
         rotuloAcessarConta.setText("ACESSAR CONTA");
 
-        botaoEntrar.setFont(
-                new java.awt.Font("Yu Gothic UI", 0, 12)
-        );
-
+        botaoEntrar.setFont(new java.awt.Font("Yu Gothic UI", 1, 14)); // NOI18N
         botaoEntrar.setText("Entrar");
-
-        botaoEntrar.addActionListener(
-                evt -> validarLogin()
-        );
-
-        botaoVoltar.setFont(
-                new java.awt.Font("Yu Gothic UI", 0, 12)
-        );
-
-        botaoVoltar.setText("Voltar");
-
-        botaoVoltar.addActionListener(
-                evt -> abrirTelaInicial()
-        );
+        botaoEntrar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                botaoEntrarActionPerformed(evt);
+            }
+        });
 
         caixaMostrarSenha.setText("Mostrar senha");
+        caixaMostrarSenha.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                caixaMostrarSenhaActionPerformed(evt);
+            }
+        });
 
-        caixaMostrarSenha.addActionListener(
-                evt -> alternarVisibilidadeSenha()
-        );
-
-        javax.swing.GroupLayout layout =
-                new javax.swing.GroupLayout(getContentPane());
-
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
-
         layout.setHorizontalGroup(
-                layout.createParallelGroup(
-                        javax.swing.GroupLayout.Alignment.LEADING
-                )
-                .addGroup(
-                        layout.createSequentialGroup()
-                        .addGap(112, 112, 112)
-                        .addGroup(
-                                layout.createParallelGroup(
-                                        javax.swing.GroupLayout.Alignment.TRAILING
-                                )
-                                .addComponent(rotuloUsuario)
-                                .addComponent(rotuloSenha)
-                        )
-                        .addGap(18, 18, 18)
-                        .addGroup(
-                                layout.createParallelGroup(
-                                        javax.swing.GroupLayout.Alignment.LEADING
-                                )
-                                .addComponent(rotuloAcessarConta)
-                                .addGroup(
-                                        layout.createSequentialGroup()
-                                        .addGroup(
-                                                layout.createParallelGroup(
-                                                        javax.swing.GroupLayout.Alignment.LEADING,
-                                                        false
-                                                )
-                                                .addComponent(campoUsuario)
-                                                .addComponent(
-                                                        campoSenha,
-                                                        javax.swing.GroupLayout.PREFERRED_SIZE,
-                                                        200,
-                                                        javax.swing.GroupLayout.PREFERRED_SIZE
-                                                )
-                                        )
-                                        .addPreferredGap(
-                                                javax.swing.LayoutStyle.ComponentPlacement.RELATED
-                                        )
-                                        .addComponent(caixaMostrarSenha)
-                                )
-                        )
-                        .addContainerGap(44, Short.MAX_VALUE)
-                )
-                .addGroup(
-                        javax.swing.GroupLayout.Alignment.TRAILING,
-                        layout.createSequentialGroup()
-                        .addContainerGap(
-                                javax.swing.GroupLayout.DEFAULT_SIZE,
-                                Short.MAX_VALUE
-                        )
-                        .addGroup(
-                                layout.createParallelGroup(
-                                        javax.swing.GroupLayout.Alignment.CENTER
-                                )
-                                .addComponent(botaoEntrar)
-                                .addComponent(botaoVoltar)
-                        )
-                        .addGap(216, 216, 216)
-                )
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(112, 112, 112)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(rotuloUsuario)
+                    .addComponent(rotuloSenha))
+                .addGap(18, 18, 18)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(rotuloAcessarConta)
+                    .addGroup(layout.createSequentialGroup()
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addComponent(campoUsuario)
+                            .addComponent(campoSenha, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(caixaMostrarSenha)))
+                .addContainerGap(44, Short.MAX_VALUE))
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(botaoEntrar, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(200, 200, 200))
         );
-
         layout.setVerticalGroup(
-                layout.createParallelGroup(
-                        javax.swing.GroupLayout.Alignment.LEADING
-                )
-                .addGroup(
-                        layout.createSequentialGroup()
-                        .addGap(62, 62, 62)
-                        .addComponent(rotuloAcessarConta)
-                        .addGap(26, 26, 26)
-                        .addGroup(
-                                layout.createParallelGroup(
-                                        javax.swing.GroupLayout.Alignment.BASELINE
-                                )
-                                .addComponent(rotuloUsuario)
-                                .addComponent(
-                                        campoUsuario,
-                                        javax.swing.GroupLayout.PREFERRED_SIZE,
-                                        javax.swing.GroupLayout.DEFAULT_SIZE,
-                                        javax.swing.GroupLayout.PREFERRED_SIZE
-                                )
-                        )
-                        .addGap(18, 18, 18)
-                        .addGroup(
-                                layout.createParallelGroup(
-                                        javax.swing.GroupLayout.Alignment.BASELINE
-                                )
-                                .addComponent(rotuloSenha)
-                                .addComponent(
-                                        campoSenha,
-                                        javax.swing.GroupLayout.PREFERRED_SIZE,
-                                        javax.swing.GroupLayout.DEFAULT_SIZE,
-                                        javax.swing.GroupLayout.PREFERRED_SIZE
-                                )
-                                .addComponent(caixaMostrarSenha)
-                        )
-                        .addGap(32, 32, 32)
-                        .addComponent(botaoEntrar)
-                        .addGap(10, 10, 10)
-                        .addComponent(botaoVoltar)
-                        .addContainerGap(66, Short.MAX_VALUE)
-                )
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(62, 62, 62)
+                .addComponent(rotuloAcessarConta)
+                .addGap(26, 26, 26)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(rotuloUsuario)
+                    .addComponent(campoUsuario, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(rotuloSenha)
+                    .addComponent(campoSenha, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(caixaMostrarSenha))
+                .addGap(32, 32, 32)
+                .addComponent(botaoEntrar, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(66, Short.MAX_VALUE))
         );
 
         pack();
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void campoUsuarioActionPerformed(java.awt.event.ActionEvent evt) {
     }
 
-    // Inicialização do programa
+    private void campoSenhaActionPerformed(java.awt.event.ActionEvent evt) {
+    }
+
+    private void botaoEntrarActionPerformed(java.awt.event.ActionEvent evt) {
+        validarLogin();
+    }
+
+    private void caixaMostrarSenhaActionPerformed(java.awt.event.ActionEvent evt) {
+        alternarVisibilidadeSenha();
+    }
+
     public static void main(String args[]) {
-
-        try {
-
-            for (javax.swing.UIManager.LookAndFeelInfo info :
-                    javax.swing.UIManager.getInstalledLookAndFeels()) {
-
-                if ("Nimbus".equals(info.getName())) {
-
-                    javax.swing.UIManager.setLookAndFeel(
-                            info.getClassName()
-                    );
-
-                    break;
-                }
-            }
-
-        } catch (Exception ex) {
-
-            java.util.logging.Logger.getLogger(TelaLogin.class.getName())
-                    .log(
-                            java.util.logging.Level.SEVERE,
-                            null,
-                            ex
-                    );
-        }
-
+        Tema.aplicar();
         java.awt.EventQueue.invokeLater(() -> {
-
             new TelaLogin().setVisible(true);
-
         });
     }
 
-    // Componentes
+    // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton botaoEntrar;
-    private javax.swing.JButton botaoVoltar;
-
     private javax.swing.JCheckBox caixaMostrarSenha;
-
     private javax.swing.JPasswordField campoSenha;
     private javax.swing.JTextField campoUsuario;
-
     private javax.swing.JLabel rotuloAcessarConta;
     private javax.swing.JLabel rotuloSenha;
     private javax.swing.JLabel rotuloUsuario;
+    // End of variables declaration//GEN-END:variables
 }
